@@ -1,26 +1,139 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Genre Breaker design system, full spec at design/DESIGN.md.
+ *
+ *
+ * Tailwind's default colour palette is cleared on purpose, so only these tokens exist:
+ *   text-ink, text-ink-2, border-rule, bg-unlit, bg-genre-<genre>
+ * Genre keys follow public/data/model.json. When the genre comes from data, use the
+ * variable directly: style={{ background: `var(--color-genre-${genre})` }}.
+ */
+@theme static {
+    --color-*: initial;
+
+    /* ink and grounds */
+    --color-ink: #111111;
+    --color-ink-2: rgb(17 17 17 / 0.8);
+    --color-rule: rgb(17 17 17 / 0.35);
+    --color-unlit: #e9e9e4;
+
+    /* genre grounds: every one passes 7:1 under ink */
+    --color-genre-blues: #8ab0fe;
+    --color-genre-classical: #d4f0fe;
+    --color-genre-country: #ca9971;
+    --color-genre-disco: #fee06b;
+    --color-genre-hiphop: #ffbe8d;
+    --color-genre-jazz: #70d6c3;
+    --color-genre-metal: #b5bbc2;
+    --color-genre-pop: #ed9ecb;
+    --color-genre-reggae: #a7f695;
+    --color-genre-rock: #f47b74;
+
+    /* type scale: use the type-* role utilities below; these sizes back them */
+    --text-display: clamp(3rem, 12vw, 6rem);
+    --text-display--line-height: 0.9;
+    --text-heading: 1.5rem;
+    --text-heading--line-height: 1.15;
+    --text-readout: 1.125rem;
+    --text-readout--line-height: 1.4;
+    --text-body: 1.0625rem;
+    --text-body--line-height: 1.55;
+    --text-label: 0.8125rem;
+    --text-label--line-height: 1.4;
+
+    /* motion: the ground and the genre word ease over 700ms */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/*
+ * Fonts are loaded by next/font in app/layout.tsx, which sets --font-anybody, --font-atkinson
+ * and --font-martian on <html>. `inline` resolves them where they are used.
+ *   font-display: Anybody, variable width 50-150%. Genre names and headings.
+ *   font-sans:    Atkinson Hyperlegible Next. Body and labels (the default).
+ *   font-mono:    Martian Mono, variable width. dB, %, clip ids: measurements only.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --font-*: initial;
+    --font-display: var(--font-anybody), ui-sans-serif, sans-serif;
+    --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-martian), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Type roles. Each sets family, size, weight and width together. */
+@utility type-display {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    font-weight: 800;
+    font-stretch: 150%;
+    letter-spacing: -0.02em;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility type-heading {
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    font-weight: 700;
+    font-stretch: 110%;
+    letter-spacing: -0.01em;
+}
+
+@utility type-body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 400;
+}
+
+@utility type-label {
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    font-weight: 700;
+}
+
+@utility type-readout {
+    font-family: var(--font-mono);
+    font-size: var(--text-readout);
+    line-height: var(--text-readout--line-height);
+    font-weight: 500;
+    font-stretch: 87.5%;
+    font-variant-numeric: tabular-nums;
+}
+
+@utility type-mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    font-weight: 500;
+    font-stretch: 87.5%;
+    font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+    }
+
+    body {
+        background-color: var(--color-unlit);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+    }
+
+    ::selection {
+        background-color: var(--color-ink);
+        color: var(--color-unlit);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 3px;
+    }
+
+    a {
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 1px;
+    }
 }

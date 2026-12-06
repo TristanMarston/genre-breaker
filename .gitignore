@@ -30,7 +30,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# not for public
 .claude
+.impeccable
+design/.impeccable
+PRODUCT.md
+SPEC.md
 
 # env files (can opt-in for committing if needed)
 .env*
