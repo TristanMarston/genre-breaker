@@ -268,6 +268,27 @@ Geometry follows the material. Controls are pills (999px) with a 1.5px ink borde
 ### Shared player
 - `components/Player.tsx`, used by `/play` (56px) and `/results` (40px): the round Play/Pause button and the time slider at the same height, then the excerpt's length. Starting one stops any other.
 
+### Break it picker (`/break`)
+- Header: the wordmark (link home) and one text link: "Back to your results" with a finished round, "Take the quiz" without one (neither until stored state is read).
+- `type-title` "Break it", a one-sentence intro (62ch), then the six excerpts as cards: 3 columns from 1024px, 2 from 640px, 1 below. One screen with no scroll from 1280 × 720.
+- Each card is a link built as a genre tile: filled with the label's genre colour, 16px corners, 1.5px ink border, the small press shadow (it lifts on hover and presses on click). Inside: "Labeled" in `type-label` at `ink-2`, the label in Anybody 800 at clamp(2.25rem, 5vw, 3rem) with width 50% + the machine's confidence, "Machine: hiphop, 97% sure" in `type-body`, and a "Break it →" cue at the bottom right. Sorted by confidence, highest first.
+
+### Break it bench (`/break/[clipId]`)
+- Top: the wordmark (link home) with "Back to your results" (only when a finished round exists) and "All Break it excerpts" as text links.
+- One screen from 1280 × 720, in a 1120px column: "Break it: labeled hiphop" (`type-heading`), the instruction (reserved for two lines on desktop so the flip message does not shift the bench), the shared player at 56px (looping), "The machine says" with the answer in `type-title` whose width is 50% + confidence, the probability bars, then the volume row.
+- Below the screen: "Why it changed" and "All 600 held-out excerpts" side by side from 1024px, then "Other excerpts to break" as small pressable pills with the label's chip.
+- Ground: the machine's current answer. At the flip the ground fades over 700ms and the instruction line swaps (with `animate-rise`) to the flip message; the answer word rises in on change.
+
+### Probability bars (bench)
+- Ink bars 18px tall in rows separated by `rule`, springing to each value (Motion spring, stiffness 260, damping 30). Order fixed at the 0 dB ranking; the top answer's row is bold.
+- Tags: "Label" and, when the listener answered this excerpt, "You", as 11px bold pills with a 1px ring. Inside the bar (in the ground colour) when the bar is at least 22% wide, otherwise just past its end (in ink).
+
+### Volume slider
+- A classic track: an 8px `rule` rail that fills with ink from the left (quietest) up to a 28px round knob on the ground with the small press shadow; a 24px ink notch marks 0 dB, the original volume. Ink only ever fills from the left, so more ink means louder.
+- The rail is inset by the knob's radius (16px each side), so at −20 dB or the top of the range the knob still sits fully on the rail. The whole 56px-tall row is the hit area.
+- End values in `type-mono` under the rail ends; "0" under the notch only when it clears both ends. From 768px the current value (`type-readout`), Reset to 0 dB (disabled at 0) and Show me sit beside the slider; below 768px the slider takes its own line and they sit under it, with Reset shortened to "Reset" under 420px (the full name is still read aloud).
+- Arrows 0.5 dB, Shift+arrow 5 dB, Home/End to the ends, R anywhere on the page resets. With no headroom the right end is 0 dB, there is no notch, and a `type-label` note says it can only go down.
+
 ### Genre toggle (pill button)
 - **Shape:** pill (999px), min height 40px, 14px horizontal padding, 1.5px ink border.
 - **Content:** a 12px genre chip with an ink ring, then the genre name in 700 weight, 0.9375rem.

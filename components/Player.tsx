@@ -25,12 +25,15 @@ export default function Player({
     size = 'lg',
     name = 'excerpt',
     autoFocus = false,
+    loop = false,
 }: {
     url: string;
     size?: keyof typeof SIZES;
     /** Spoken in labels: "Play excerpt 4". */
     name?: string;
     autoFocus?: boolean;
+    /** Loop until paused (Break it). */
+    loop?: boolean;
 }) {
     const playback = usePlayback();
     const mine = playback.url === url;
@@ -61,7 +64,7 @@ export default function Player({
                     type='button'
                     autoFocus={autoFocus}
                     aria-label={`${verb} ${name}`}
-                    onClick={() => toggle(url)}
+                    onClick={() => toggle(url, { loop })}
                     {...pointerFocus}
                     className={`flex ${s.button} shrink-0 items-center justify-center rounded-full select-none ${pressable} ${shadowSmall} ${pointerFocusClass}`}
                 >
