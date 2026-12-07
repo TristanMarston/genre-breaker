@@ -24,6 +24,13 @@ typography:
     lineHeight: 0.9
     letterSpacing: "-0.02em"
     fontVariation: "'wdth' 150"
+  title:
+    fontFamily: "Anybody, ui-sans-serif, sans-serif"
+    fontSize: "clamp(2rem, 6vw, 3rem)"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+    fontVariation: "'wdth' 125"
   heading:
     fontFamily: "Anybody, ui-sans-serif, sans-serif"
     fontSize: "1.5rem"
@@ -31,6 +38,11 @@ typography:
     lineHeight: 1.15
     letterSpacing: "-0.01em"
     fontVariation: "'wdth' 110"
+  control:
+    fontFamily: "Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 700
+    lineHeight: 1.3
   body:
     fontFamily: "Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.0625rem"
@@ -109,7 +121,7 @@ Genre Breaker is a live type specimen. The page itself is the one coloured thing
 
 Type does the expressive work. The genre is set huge in Anybody, a variable face whose width follows the machine's confidence: a sure machine sets the word wide, an unsure one narrow. Body copy is Atkinson Hyperlegible Next, chosen for reading, and every measurement (dB, %, clip ids) is set in Martian Mono. The playfulness is in the colour and the motion. Layout, copy and type stay disciplined, so it reads as coursework a professor can grade, not a quiz game.
 
-Before the reveal there is no machine colour at all. The quiz sits on `unlit`, a neutral warm grey, so no machine opinion leaks before the listener has committed answers. The landing page shows no clip and no machine answer, so it may use genre colour as atmosphere.
+Before the reveal there is no machine colour at all. Each quiz excerpt starts on `unlit`, a neutral warm grey, and takes a colour only when the listener picks a genre, so no machine opinion leaks before the listener has committed answers. The landing page shows no clip and no machine answer, so it may use genre colour as atmosphere.
 
 **Key Characteristics:**
 - One full-bleed genre ground per screen; ink for everything on it.
@@ -128,7 +140,7 @@ Ten pale, high-key genre grounds under a single black ink. The genre palette is 
 ### Neutral
 - **Secondary Ink** (#111111 at 80%): Secondary text: ledes, captions, metadata. Ink with alpha so it tints toward whatever ground sits under it. Utility: `text-ink-2`.
 - **Rule** (#111111 at 35%): Hairlines between rows, list separators. Utility: `border-rule`.
-- **Unlit** (#E9E9E4): The ground before any machine answer exists: `/play`, and `/` when the landing page is not using genre colour. Also the `body` default. Utility: `bg-unlit`.
+- **Unlit** (#E9E9E4): The ground before any machine answer exists: each quiz excerpt until the listener picks a genre, and `/` when the landing page is not using genre colour. Also the `body` default. Utility: `bg-unlit`.
 
 ### Genre grounds
 Each passes at least 7:1 under ink. Keys match the genre names in `public/data/model.json`, which is the only source of genre order. Utility `bg-genre-<genre>`, or `var(--color-genre-<genre>)` when the genre comes from data.
@@ -141,7 +153,7 @@ Each passes at least 7:1 under ink. Keys match the genre names in `public/data/m
 
 **The Genre Is a Word Rule.** A genre colour never appears without the genre's name in text beside it or on it. Several pairs (country/rock, classical/reggae) are close in lightness; the word is what tells them apart.
 
-**The Unlit Rule.** No genre colour that could stand for a machine answer appears before the reveal: the quiz is always unlit. The landing page is the one exception, because it shows no clip and no answer; there, genre colour is atmosphere, never tied to an excerpt.
+**The Unlit Rule.** No genre colour that could stand for a label or a machine answer appears before the reveal. During the quiz the only colour allowed is the listener's own pick: an excerpt starts unlit, takes the picked genre's colour, and fades back to unlit when the answer is locked. The landing page may also use genre colour, as atmosphere, because it shows no clip and no answer.
 
 **The No-Grey Rule.** Secondary text is ink with alpha, never a separate grey.
 
@@ -159,8 +171,10 @@ Each role is a Tailwind utility in `globals.css` that sets family, size, weight 
 
 ### Hierarchy
 - **Display** (`type-display`; Anybody 800, width 150%, clamp(3rem, 12vw, 6rem), line-height 0.9, tracking -0.02em): The genre word and page titles. When it shows a machine answer, override `font-stretch` with `50 + confidence × 100`%.
+- **Title** (`type-title`; Anybody 800, width 125%, clamp(2rem, 6vw, 3rem), line-height 1): Page questions and route titles that sit under the wordmark, such as "What genre is this?".
 - **Heading** (`type-heading`; Anybody 700, width 110%, 1.5rem, line-height 1.15): Section headings.
 - **Body** (`type-body`; Atkinson Hyperlegible Next 400, 1.0625rem, line-height 1.55): All prose. Max line length 62ch.
+- **Control** (`text-control` with `font-bold`; Atkinson Hyperlegible Next 700, 0.9375rem): Labels on buttons and links.
 - **Label** (`type-label`; Atkinson Hyperlegible Next 700, 0.8125rem): Table headers, column labels, the You · Label · Machine row. Sentence case, not uppercase.
 - **Readout** (`type-readout`; Martian Mono 500, width 87.5%, tabular, 1.125rem): The live dB and confidence next to the genre word.
 - **Mono** (`type-mono`; Martian Mono 500, width 87.5%, tabular, 0.8125rem): Percentages in bar rows, clip ids, token names.
@@ -199,6 +213,7 @@ Geometry follows the material. Controls are pills (999px) with a 1.5px ink borde
 - **Shape:** pill (999px), 1.5px ink border, filled with the current ground (`bg-(--ground)`), ink text.
 - **Edge:** the press shadow (Elevation & Depth): large on primary buttons, small on secondary ones.
 - **Primary (Start):** full width of the content column, min height 56px, `type-heading` label with a drawn arrow that nudges right on hover.
+- **Solid primary (Try Break it):** ink fill with the label in the page colour; on `/results` it matches Play again beside it in size (48px tall, 24px padding, `text-control` bold), so only the look differs; its press shadow is set off by a 1.5px ring of the page colour so fill and shadow read apart (`pressableSolid` in `components/ui.ts`). One per page at most.
 - **Secondary (Pause colors):** min height 40px, 14px horizontal padding, 0.9375rem bold label with a drawn icon.
 
 ### Genre strip
@@ -211,6 +226,47 @@ Geometry follows the material. Controls are pills (999px) with a 1.5px ink borde
 - The ground steps through the genre colours every 2.5s; only Pause colors stops it. Reduced motion: still on `unlit`, nothing lit.
 - One screen with no scroll from 1280 × 720 up. On phones the page scrolls, but the title, steps and Start sit on the first screen.
 - Step numbers sit in 28px circles with a 1.5px ink ring, Anybody bold.
+
+### Quiz frame (`/play`)
+- Top: a plain "Genre Breaker" wordmark (Anybody 800, width 125%, not a link) with "3 of 10" in `type-label` at the right, then 10 equal progress segments (8px tall, full pills): answered solid ink, current outlined in ink, upcoming `rule`. Ink only; past picks never colour them.
+- Below, in an 800px column: the `type-title` question, the player row, the genre answer buttons, then Lock in answer.
+- No navigation, no footer, no clip id (ids contain the label).
+- One screen with no scroll from 1280 × 720 up; on a 375 × 812 phone everything through Lock in fits without scrolling.
+
+### Player row
+- A 56px circular Play/Pause button (press shadow, small) and a time slider of the same 56px height: a full pill with a 1.5px ink border that fills with solid ink from the left as the excerpt plays. No thumb and no elapsed time; the excerpt's length ("10 sec", `type-mono` at `ink-2`) sits after it.
+- Play and the slider are `select-none`, and both hide the focus ring when focus came from a click or tap (`pointerFocus` in `components/ui.ts`), so pressing Space after a click draws no ring; Tab still shows it.
+- The slider is inert until the excerpt has been played once. Drag or click to move (the jump happens on release), arrow keys step 1 s, Home and End jump to the ends. `aria-valuetext` reads "4 of 10 seconds".
+
+### Genre answer buttons
+- The ten genres as equal pills in a grid: 2 rows × 5 from 640px, 5 rows × 2 below (five columns are too narrow for "classical" under about 620px). 56px tall from 640px, 48px below.
+- Each holds a 12px genre chip with an ink ring, the name in `text-control` bold, and its key (1–9, 0) in `type-mono` at `ink-2`, shown only from 730px so names never truncate.
+- Small press shadow at rest. Selected (`aria-pressed`): solid ink, name and key in the ground colour, pressed in (3px down-right, no shadow), and the page takes the genre's colour.
+- Lock in answer below is the full-width primary button; disabled at 40% opacity with no shadow until a genre is picked.
+
+### Results frame (`/results`)
+- Top: the "Genre Breaker" wordmark (a link home, now the round is over) and a small Play again button at the right.
+- In an 800px column: the `type-title` "How your answers compare" (never a score in the title), the agreement summary, "Excerpt by excerpt" (`type-heading`) with one card per excerpt in quiz order, then a closing row: one line of copy, the primary "Try Break it" (to `/break`) as a solid ink button, and a secondary Play again.
+- Ground: unlit, and the machine's answer colour for an excerpt only while that excerpt is playing.
+
+### Agreement summary
+- Three sentences ("You agreed with the labels on **6 of 10**.", "You agreed with the machine on…", "The machine agreed with the labels on…"): "labels", never "dataset"; "of", never a slash.
+- Each sits beside (from 768px) or above its own bar of 10 segments, 14px tall pills, 4px gaps: filled ink where the pair agreed, a `rule` outline where they did not. All three bars share one 10-column grid, so segment n is excerpt n in every bar and an excerpt reads straight down. The excerpt numbers sit once above the bars in `type-mono` and link to the cards.
+- A 1.5px dashed ink rule separates the two "You…" rows from "The machine agreed with the labels…": the first two compare you, the last compares the machine with the labels.
+
+### Machine note (thought bubble)
+- A static aside under the agreement summary, where "the machine" first appears. A 16px-corner box with a 1.5px ink border on an ink-5% tint (reads as an aside on any ground, no shadow), and a tail of two circles (16px, then 10px) stepping up toward the sentences.
+- Title in Anybody 700 at width 110%, 1.125rem; one `type-body` paragraph that answers the question in place; a "How it works ↗" link that opens `/about#the-machine` in a new tab and says so to screen readers.
+- No motion and no close button: it is in view on first read and never covers content.
+
+### Excerpt card
+- 16px corners, 1.5px ink border, no shadow, three sections split by `rule` hairlines.
+- Top: "#4" (Anybody 800, width 125%, 1.5rem) and the shared player at 40px.
+- Middle: You / Label / Machine as three columns from 640px (headings in `type-label` at `ink-2`); below 640px each heading sits beside its answer. Each answer is a genre chip and the name in `text-control` bold; Machine adds ", 97% sure". Label is the reference: You and Machine carry a drawn check or cross with "Matches label" / "Differs from label" (never colour alone); Label carries "The dataset's answer".
+- Bottom: a disclosure, "Show the machine's probabilities", folded by default, opening ten probability bar rows sorted high to low; and a "Break it" text link with an arrow to `/break/[clipId]`.
+
+### Shared player
+- `components/Player.tsx`, used by `/play` (56px) and `/results` (40px): the round Play/Pause button and the time slider at the same height, then the excerpt's length. Starting one stops any other.
 
 ### Genre toggle (pill button)
 - **Shape:** pill (999px), min height 40px, 14px horizontal padding, 1.5px ink border.
@@ -242,7 +298,7 @@ Geometry follows the material. Controls are pills (999px) with a 1.5px ink borde
 - **Do** keep one genre ground per screen, full bleed, and put everything on it in ink.
 - **Do** write the genre's name wherever its colour appears.
 - **Do** use the `type-*` role utilities for text.
-- **Do** keep `/play` on `unlit` until the listener has finished the quiz.
+- **Do** start every quiz excerpt on `unlit`; only the listener's own pick may colour `/play`.
 - **Do** honour `prefers-reduced-motion` on every transition (`motion-reduce:transition-none`).
 
 ### Don't:

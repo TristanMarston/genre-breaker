@@ -229,6 +229,25 @@ export function toggle(url: string, options: PlayOptions = {}): void {
     else void play(url, options);
 }
 
+/**
+ * Jumps to `seconds` in the current excerpt (the quiz's time slider). Playing stays playing from
+ * the new position; paused or finished becomes paused there, so Play resumes from it. Ignored while
+ * nothing is loaded.
+ */
+export function seek(seconds: number): void {
+    if (!current) return;
+    const duration = current.buffer.duration;
+    const position = Math.min(Math.max(seconds, 0), Math.max(duration - 0.01, 0));
+    if (state.status === 'playing') {
+        request++;
+        stopSource();
+        startSource(current, position);
+    } else if (state.status === 'paused' || state.status === 'ended') {
+        current.offset = position;
+        setState({ url: current.url, status: 'paused', loop: current.loop });
+    }
+}
+
 /** Stops playback and forgets the current excerpt. Call when leaving a page that plays audio. */
 export function stop(): void {
     request++;

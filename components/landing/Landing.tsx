@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { unlockAudio } from '@/lib/audio';
 import { useGame } from '@/lib/game';
+import { genreColor, groundClass, groundStyle, pressable, shadowLarge, shadowSmall, useReducedMotion } from '@/components/ui';
 import { COURSE, CYCLE_MS, HEADPHONES, LINKS, STEPS } from './metadata';
 
 /*
@@ -17,14 +18,6 @@ import { COURSE, CYCLE_MS, HEADPHONES, LINKS, STEPS } from './metadata';
  * scrolls, but Start always lands on the first screen because it comes straight after the steps.
  */
 
-const genreColor = (genre: string) => `var(--color-genre-${genre})`;
-
-/* Buttons: 1.5px ink border on the page colour, with an offset ink shadow they press into. */
-const pressable =
-    'cursor-pointer border-[1.5px] border-ink bg-(--ground) transition-[box-shadow,translate,background-color] duration-300 ease-out-expo hover:-translate-x-px hover:-translate-y-px active:translate-x-[3px] active:translate-y-[3px] active:shadow-none motion-reduce:transition-none';
-const shadowLarge = 'shadow-[4px_4px_0_var(--color-ink)] hover:shadow-[5px_5px_0_var(--color-ink)]';
-const shadowSmall = 'shadow-[3px_3px_0_var(--color-ink)] hover:shadow-[4px_4px_0_var(--color-ink)]';
-
 /* ------------------------------------------------------------------ page */
 
 export default function Landing({ genres }: { genres: string[] }) {
@@ -35,8 +28,8 @@ export default function Landing({ genres }: { genres: string[] }) {
 
     return (
         <div
-            style={{ '--ground': lit ? genreColor(lit) : 'var(--color-unlit)' } as CSSProperties}
-            className='flex flex-1 flex-col bg-(--ground) text-ink transition-colors duration-700 ease-out-expo selection:bg-ink selection:text-(color:--ground) motion-reduce:transition-none'
+            style={groundStyle(lit ? genreColor(lit) : 'var(--color-unlit)')}
+            className={groundClass}
         >
             <main className='mx-auto w-full max-w-280 px-4 pt-12 md:px-10 md:pt-20'>
                 <h1 className='type-display text-balance'>Genre Breaker</h1>
@@ -119,7 +112,7 @@ function PauseButton({ paused, onToggle }: { paused: boolean; onToggle: () => vo
         <button
             type='button'
             onClick={onToggle}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-[0.9375rem] font-bold ${pressable} ${shadowSmall}`}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-control font-bold ${pressable} ${shadowSmall}`}
         >
             <svg aria-hidden viewBox='0 0 16 16' className='size-3.5' fill='currentColor'>
                 {paused ? <path d='M4 2.5v11l9.5-5.5z' /> : <path d='M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z' />}
@@ -160,7 +153,7 @@ const linkClass =
 function SiteLinks() {
     return (
         <nav aria-label='Site'>
-            <ul className='flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]'>
+            <ul className='flex flex-wrap gap-x-6 gap-y-2 text-control'>
                 {LINKS.map((l) => (
                     <li key={l.href}>
                         <Link href={l.href} className={linkClass}>
@@ -174,18 +167,6 @@ function SiteLinks() {
 }
 
 /* ------------------------------------------------------------------ hooks */
-
-const REDUCED = '(prefers-reduced-motion: reduce)';
-
-function subscribeReduced(onChange: () => void) {
-    const query = matchMedia(REDUCED);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-}
-
-function useReducedMotion() {
-    return useSyncExternalStore(subscribeReduced, () => matchMedia(REDUCED).matches, () => false);
-}
 
 /** Counts 0, 1, 2 … length − 1 and wraps, one step every `ms` while `running`. */
 function useTicker(length: number, ms: number, running: boolean) {

@@ -33,12 +33,17 @@
     /* type scale: use the type-* role utilities below; these sizes back them */
     --text-display: clamp(3rem, 12vw, 6rem);
     --text-display--line-height: 0.9;
+    --text-title: clamp(2rem, 6vw, 3rem);
+    --text-title--line-height: 1;
     --text-heading: 1.5rem;
     --text-heading--line-height: 1.15;
     --text-readout: 1.125rem;
     --text-readout--line-height: 1.4;
     --text-body: 1.0625rem;
     --text-body--line-height: 1.55;
+    /* button and link labels */
+    --text-control: 0.9375rem;
+    --text-control--line-height: 1.3;
     --text-label: 0.8125rem;
     --text-label--line-height: 1.4;
 
@@ -78,6 +83,15 @@
     line-height: var(--text-display--line-height);
     font-weight: 800;
     font-stretch: 150%;
+    letter-spacing: -0.02em;
+}
+
+@utility type-title {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: 800;
+    font-stretch: 125%;
     letter-spacing: -0.02em;
 }
 
