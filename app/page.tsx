@@ -1,5 +1,6 @@
-const page = () => {
-    return <div>genre breaker music 128</div>;
-};
+import { model } from '@/lib/data';
+import Landing from '@/components/landing/Landing';
 
-export default page;
+export default function Home() {
+    return <Landing genres={model.genres} />;
+}

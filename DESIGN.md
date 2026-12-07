@@ -81,6 +81,16 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.tile}"
     padding: "12px"
+  button-pressable:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "0 32px"
+    height: "56px"
+  genre-strip-box:
+    backgroundColor: "{colors.unlit}"
+    textColor: "{colors.ink-2}"
+    rounded: "8px"
+    height: "36px"
   probability-bar:
     backgroundColor: "{colors.ink}"
     rounded: "{rounded.bar-end}"
@@ -99,13 +109,13 @@ Genre Breaker is a live type specimen. The page itself is the one coloured thing
 
 Type does the expressive work. The genre is set huge in Anybody, a variable face whose width follows the machine's confidence: a sure machine sets the word wide, an unsure one narrow. Body copy is Atkinson Hyperlegible Next, chosen for reading, and every measurement (dB, %, clip ids) is set in Martian Mono. The playfulness is in the colour and the motion. Layout, copy and type stay disciplined, so it reads as coursework a professor can grade, not a quiz game.
 
-Before the reveal there is no machine colour at all. Home and the quiz sit on `unlit`, a neutral warm grey, so no machine opinion leaks before the listener has committed answers.
+Before the reveal there is no machine colour at all. The quiz sits on `unlit`, a neutral warm grey, so no machine opinion leaks before the listener has committed answers. The landing page shows no clip and no machine answer, so it may use genre colour as atmosphere.
 
 **Key Characteristics:**
 - One full-bleed genre ground per screen; ink for everything on it.
 - Width as data: Anybody's `wdth` axis encodes the machine's confidence.
 - Mono only for measurements, never as decoration.
-- Flat. Depth comes from ink rules and borders, not shadows.
+- Flat surfaces. Depth comes from ink rules and borders; the one shadow is a solid ink offset under buttons, which they press into.
 - One authored motion: the ground and the genre word ease together over 700ms.
 
 ## Colors
@@ -118,7 +128,7 @@ Ten pale, high-key genre grounds under a single black ink. The genre palette is 
 ### Neutral
 - **Secondary Ink** (#111111 at 80%): Secondary text: ledes, captions, metadata. Ink with alpha so it tints toward whatever ground sits under it. Utility: `text-ink-2`.
 - **Rule** (#111111 at 35%): Hairlines between rows, list separators. Utility: `border-rule`.
-- **Unlit** (#E9E9E4): The ground before any machine answer exists: `/` and `/play`. Also the `body` default. Utility: `bg-unlit`.
+- **Unlit** (#E9E9E4): The ground before any machine answer exists: `/play`, and `/` when the landing page is not using genre colour. Also the `body` default. Utility: `bg-unlit`.
 
 ### Genre grounds
 Each passes at least 7:1 under ink. Keys match the genre names in `public/data/model.json`, which is the only source of genre order. Utility `bg-genre-<genre>`, or `var(--color-genre-<genre>)` when the genre comes from data.
@@ -131,7 +141,7 @@ Each passes at least 7:1 under ink. Keys match the genre names in `public/data/m
 
 **The Genre Is a Word Rule.** A genre colour never appears without the genre's name in text beside it or on it. Several pairs (country/rock, classical/reggae) are close in lightness; the word is what tells them apart.
 
-**The Unlit Rule.** No genre colour appears before the reveal. The quiz is unlit.
+**The Unlit Rule.** No genre colour that could stand for a machine answer appears before the reveal: the quiz is always unlit. The landing page is the one exception, because it shows no clip and no answer; there, genre colour is atmosphere, never tied to an excerpt.
 
 **The No-Grey Rule.** Secondary text is ink with alpha, never a separate grey.
 
@@ -168,16 +178,39 @@ From `lg` (1024px) the genre moment splits into the word (flexible) and a 20rem 
 
 ## Elevation & Depth
 
-Flat. No shadows anywhere. Structure comes from ink: a 2px ink rule opens a major block (the genre moment, the probability list), 1px `rule` hairlines separate rows, and 1.5px ink borders outline controls and tiles. The only layering is the ground itself changing colour.
+Flat, with one exception. Structure comes from ink: a 2px ink rule opens a major block (the genre moment, the probability list), 1px `rule` hairlines separate rows, and 1.5px ink borders outline controls and tiles. The only layering is the ground itself changing colour, plus the press shadow on buttons below.
 
 ### Named Rules
-**The Ink Not Shadow Rule.** If something needs separating, draw an ink line. Do not add a shadow.
+### Shadow Vocabulary
+- **Press shadow, large** (`box-shadow: 4px 4px 0 #111111`; hover `5px 5px 0` with a 1px lift up-left): primary buttons such as Start.
+- **Press shadow, small** (`box-shadow: 3px 3px 0 #111111`; hover `4px 4px 0`): secondary buttons such as Pause colors.
+- On press the button moves 3px down-right and the shadow drops to none, so it lands where its shadow was. Transitions run 300ms on `ease-out-expo`; reduced motion switches instantly.
+
+### Named Rules
+**The Ink Not Shadow Rule.** If something needs separating, draw an ink line. The press shadow belongs to things you can press (buttons) and nothing else: never on cards, tiles, strips or text.
 
 ## Shapes
 
 Geometry follows the material. Controls are pills (999px) with a 1.5px ink border. Genre tiles have 12px corners. Probability bars are square at the baseline and rounded at the data end (7px) so the value end reads as the end. Identity chips are 12px circles with a 1.5px ink ring.
 
 ## Components
+
+### Pressable button
+- **Shape:** pill (999px), 1.5px ink border, filled with the current ground (`bg-(--ground)`), ink text.
+- **Edge:** the press shadow (Elevation & Depth): large on primary buttons, small on secondary ones.
+- **Primary (Start):** full width of the content column, min height 56px, `type-heading` label with a drawn arrow that nudges right on hover.
+- **Secondary (Pause colors):** min height 40px, 14px horizontal padding, 0.9375rem bold label with a drawn icon.
+
+### Genre strip
+- The ten genres from `model.json` as equal boxes, 36px tall, 8px corners, 6px gaps. 1 × 10 from 1024px, 2 × 5 from 480px, 5 × 2 below; never flex-wrap.
+- **Resting:** `unlit` fill, `rule` border, `ink-2` name in `type-label`. **Lit:** the genre's own colour, 1.5px ink border, ink name.
+- Decorative: hidden from screen readers, because the colour it reports is atmosphere.
+
+### Landing frame (`/`)
+- Title (`type-display`) and the numbered steps at the top; Start (with "Headphones recommended." in `type-label` at `ink-2` centred under it), the genre strip and the footer row (course line left; links and Pause colors right, above a 1px `rule`) pinned to the bottom.
+- The ground steps through the genre colours every 2.5s; only Pause colors stops it. Reduced motion: still on `unlit`, nothing lit.
+- One screen with no scroll from 1280 × 720 up. On phones the page scrolls, but the title, steps and Start sit on the first screen.
+- Step numbers sit in 28px circles with a 1.5px ink ring, Anybody bold.
 
 ### Genre toggle (pill button)
 - **Shape:** pill (999px), min height 40px, 14px horizontal padding, 1.5px ink border.
@@ -209,12 +242,12 @@ Geometry follows the material. Controls are pills (999px) with a 1.5px ink borde
 - **Do** keep one genre ground per screen, full bleed, and put everything on it in ink.
 - **Do** write the genre's name wherever its colour appears.
 - **Do** use the `type-*` role utilities for text.
-- **Do** keep `unlit` until the listener has finished the quiz.
+- **Do** keep `/play` on `unlit` until the listener has finished the quiz.
 - **Do** honour `prefers-reduced-motion` on every transition (`motion-reduce:transition-none`).
 
 ### Don't:
 - **Don't** draw bars, lines, text or icons in a genre colour.
-- **Don't** add shadows, gradients, glass or blur.
+- **Don't** add shadows other than the press shadow on buttons, or gradients, glass or blur.
 - **Don't** use purple-led palettes, Geist or Space Grotesk (owner bans).
 - **Don't** use Martian Mono for anything that is not a number or identifier.
 - **Don't** introduce greys for secondary text; use `ink-2`.

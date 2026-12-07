@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * Genre Breaker design system, full spec at design/DESIGN.md.
+ * Genre Breaker design system, full spec at DESIGN.md.
  *
  *
  * Tailwind's default colour palette is cleared on purpose, so only these tokens exist:
@@ -44,6 +44,17 @@
 
     /* motion: the ground and the genre word ease over 700ms */
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* a word arriving: rises a little and comes into focus. Pair with motion-reduce:animate-none */
+    --animate-rise: rise 600ms var(--ease-out-expo) both;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(0.18em);
+            filter: blur(6px);
+        }
+    }
 }
 
 /*
