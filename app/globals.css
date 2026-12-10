@@ -111,6 +111,13 @@
     font-weight: 400;
 }
 
+@utility type-footnote {
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    line-height: var(--text-body--line-height);
+    font-weight: 400;
+}
+
 @utility type-label {
     font-family: var(--font-sans);
     font-size: var(--text-label);

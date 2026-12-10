@@ -27,6 +27,10 @@ export function Text({ children }: { children: ReactNode }) {
     return <p className={`type-body max-w-[65ch] ${linkStyles}`}>{children}</p>;
 }
 
+export function Footnote({ children }: { children: ReactNode }) {
+    return <p className={`type-footnote max-w-[65ch] ${linkStyles}`}>{children}</p>;
+}
+
 /* ------------------------------------------------------------------ lists */
 
 type ListContext = { numbered: boolean; index: number };

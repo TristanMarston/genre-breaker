@@ -5,7 +5,7 @@ import { model } from '@/lib/data';
 import { formatDb, formatPercent, sweepAt } from '@/lib/model';
 import { count, pct1, stats, word } from '@/lib/stats';
 import Live from './Live';
-import { BulletList, Draft, Text } from './prose';
+import { BulletList, Draft, Footnote, Text } from './prose';
 import type { SectionId } from './metadata';
 
 /*
@@ -18,24 +18,24 @@ import type { SectionId } from './metadata';
 const EXAMPLE_DB = -10;
 
 const { featureGroups: g } = stats;
-const range = (r: { first: number; last: number }) =>
-    r.last - r.first === 1 ? `#${r.first}, ${r.last}` : `#${r.first} – ${r.last}`;
+const range = (r: { first: number; last: number }) => (r.last - r.first === 1 ? `#${r.first}, ${r.last}` : `#${r.first} – ${r.last}`);
 
 /** The opening block under the page title (#why): why the app exists. No header of its own. */
 export function Why() {
     return (
         <Draft>
             <Text>
-                A genre label is an opinion, so genre classifiers often score highly while relying on a shortcut, not
-                actual musical content. This concept comes from Bob Sturm&apos;s &ldquo;horse&rdquo; (Sturm 2014).
+                A genre label is an opinion, so genre classifiers can score highly while relying on a shortcut, not actual musical content. This concept comes from Bob Sturm&apos;s
+                &ldquo;horse&rdquo; (Sturm 2014).
             </Text>
             <Text>
-                I trained a classifer on {count(stats.trainExcerpts)} excerpts from the {stats.dataset} dataset, and it
-                scored {pct1(stats.testAccuracy)} on the {count(stats.testExcerpts)} excerpts it had never seen before.
-                However, turning down the volume just {formatDb(EXAMPLE_DB)} dropped the accuracy to{' '}
-                <Live>{(sweep) => pct1(sweepAt(model, sweep, EXAMPLE_DB).accuracy)}</Live> while the music itself
-                never changed.
+                I trained a classifer on {count(stats.trainExcerpts)}<sup>1</sup> excerpts from the {stats.dataset} dataset, and it scored {pct1(stats.testAccuracy)} on the{' '}
+                {count(stats.testExcerpts)} excerpts it had never seen before. However, turning down the volume just {formatDb(EXAMPLE_DB)} dropped the accuracy to{' '}
+                <Live>{(sweep) => pct1(sweepAt(model, sweep, EXAMPLE_DB).accuracy)}</Live> while the music itself never changed.
             </Text>
+            <Footnote>
+                <sup>1</sup>One of the 1000 GTZAN clips was corrupt, so its 3 excerpts were skipped during training.
+            </Footnote>
         </Draft>
     );
 }
@@ -46,18 +46,12 @@ export const SECTION_BODIES: Record<SectionId, () => ReactNode> = {
             <Text>How the machine turns an excerpt into a genre:</Text>
             <BulletList numbered>
                 <BulletList.Item>
-                    Each {stats.clipSeconds}-second {stats.dataset} clip is split into {word(stats.excerptsPerClip)}{' '}
-                    {stats.excerptSeconds}-second excerpts. Each excerpt becomes {stats.featureCount} measurements.
+                    Each {stats.clipSeconds}-second {stats.dataset} clip is split into {word(stats.excerptsPerClip)} {stats.excerptSeconds}-second excerpts. Each excerpt becomes{' '}
+                    {stats.featureCount} measurements.
                 </BulletList.Item>
                 <BulletList.Item>The machine has {stats.featureCount} weights for each genre.</BulletList.Item>
-                <BulletList.Item>
-                    Each genre&apos;s score is the sum of those weights times standardized measurements (plus an
-                    intercept).
-                </BulletList.Item>
-                <BulletList.Item>
-                    Softmax (sigmoid/logistic function) turns those scores into percentages. The highest percentage is
-                    the machine&apos;s confidence.
-                </BulletList.Item>
+                <BulletList.Item>Each genre&apos;s score is the sum of those weights times standardized measurements (plus an intercept).</BulletList.Item>
+                <BulletList.Item>Softmax (sigmoid-like function) turns those scores into percentages. The highest percentage is the machine&apos;s answer.</BulletList.Item>
             </BulletList>
             <Text>What the {stats.featureCount} measurements are:</Text>
             <BulletList>
@@ -73,10 +67,7 @@ export const SECTION_BODIES: Record<SectionId, () => ReactNode> = {
 
     'volume-effect': () => (
         <Draft>
-            <Text>
-                The model found a shortcut to achieve higher accuracy (volume), and exploited it. However, the shortcut
-                falls apart when the volume is adjusted:
-            </Text>
+            <Text>The model found a shortcut to achieve higher accuracy (volume), and exploited it. However, the shortcut falls apart when the volume is adjusted:</Text>
             <BulletList>
                 <BulletList.Item>
                     <Live>
@@ -90,21 +81,18 @@ export const SECTION_BODIES: Record<SectionId, () => ReactNode> = {
                     <Live>
                         {(sweep) => {
                             const at = (db: number) => sweepAt(model, sweep, db).topDestination?.genre;
-                            const names = [...new Set([at(EXAMPLE_DB), at(stats.minGainDb)])]
-                                .filter((genre) => genre !== undefined)
-                                .map((genre) => model.genres[genre]);
+                            const names = [...new Set([at(EXAMPLE_DB), at(stats.minGainDb)])].filter((genre) => genre !== undefined).map((genre) => model.genres[genre]);
                             return names.join(' or ');
                         }}
                     </Live>{' '}
                     when turned down.
                 </BulletList.Item>
                 <BulletList.Item>
-                    Volume only alters {stats.volumeFeatureCount} of the {stats.featureCount} measurements; the rest are unaffected.
+                    Volume only alters {stats.volumeFeatureCount} of the {stats.featureCount} measurements (overall level in MFCC 1&apos;s average and the two loudness measurements).
                 </BulletList.Item>
                 <BulletList.Item>
-                    If the model was trained on {stats.volumeFree.featureCount} measurements (excluding the
-                    volume-affected ones), accuracy drops to {pct1(stats.volumeFree.testAccuracy)} (down from{' '}
-                    {pct1(stats.testAccuracy)}) while resisting volume changes.
+                    If the model was trained on {stats.volumeFree.featureCount} measurements (excluding the volume-affected ones), accuracy drops to{' '}
+                    {pct1(stats.volumeFree.testAccuracy)} (down from {pct1(stats.testAccuracy)}) while resisting volume changes.
                 </BulletList.Item>
             </BulletList>
         </Draft>
@@ -112,35 +100,27 @@ export const SECTION_BODIES: Record<SectionId, () => ReactNode> = {
 
     data: () => (
         <Draft>
-            <Text>
-                The {stats.dataset} dataset has some documented flaws, but I took some precautions to keep the
-                experiment accurate:
-            </Text>
+            <Text>The {stats.dataset} dataset has some documented flaws, but I took some precautions to keep the experiment accurate:</Text>
             <BulletList>
                 <BulletList.Item>The data was split into training and testing sets, and never overlap.</BulletList.Item>
-                <BulletList.Item>
-                    Clips were split into training/testing BEFORE being cut into {stats.excerptSeconds}-second
-                    excerpts, meaning no song is on both sides.
-                </BulletList.Item>
-                <BulletList.Item>Everything is precomputed beforehand except some trivial volume math.</BulletList.Item>
+                <BulletList.Item>Clips were split into training/testing BEFORE being cut into {stats.excerptSeconds}-second excerpts, meaning no song is on both sides.</BulletList.Item>
+                <BulletList.Item>Everything is precomputed beforehand except some trivial scoring and volume math.</BulletList.Item>
             </BulletList>
             <Text>
-                All audio on this site uses MP3s to compress file size, but the model and all measurements come from
-                the original WAV audio. While compressing the audio, however, I found that:
+                All audio on this site uses MP3s to compress file size, but the model and all measurements come from the original WAV audio. While compressing the audio, however, I
+                found that:
             </Text>
             <BulletList>
                 <BulletList.Item>
                     {/* 160 kbps is in SPEC section 4 but in no data file or lib/findings.ts entry. */}
-                    To a human ear, the WAV sounds the same as the MP3 (in both {stats.mp3.bitrateKbps} kbps and 160
-                    kbps).
+                    To most human ears, the WAV sounds the same as the MP3 (in both {stats.mp3.bitrateKbps} kbps and 160 kbps).
                 </BulletList.Item>
                 <BulletList.Item>
-                    Evaluating the testing data as MP3 files drops the model&apos;s accuracy to{' '}
-                    {pct1(stats.mp3.testAccuracy)}, down from {pct1(stats.testAccuracy)} as WAV files.
+                    Evaluating the testing data as MP3 files drops the model&apos;s accuracy to {pct1(stats.mp3.testAccuracy)}, down from {pct1(stats.testAccuracy)} as WAV files.
                 </BulletList.Item>
                 <BulletList.Item>
-                    This is another instance of a shortcut, since the model used details that weren&apos;t related to
-                    human perception of genre.
+                    This may be another instance of a shortcut, since the model used details that weren&apos;t related to human perception of genre. It could also be an unrelated side
+                    effect of the compression.
                 </BulletList.Item>
             </BulletList>
         </Draft>
@@ -150,18 +130,16 @@ export const SECTION_BODIES: Record<SectionId, () => ReactNode> = {
         <Draft>
             <BulletList>
                 <BulletList.Item>
-                    {stats.dataset} dataset: G. Tzanetakis and P. Cook, &ldquo;Musical Genre Classification of Audio
-                    Signals,&rdquo; IEEE Transactions on Speech and Audio Processing 10(5), 2002.
+                    {stats.dataset} dataset: G. Tzanetakis and P. Cook, &ldquo;Musical Genre Classification of Audio Signals,&rdquo; IEEE Transactions on Speech and Audio Processing
+                    10(5), 2002.
                 </BulletList.Item>
                 <BulletList.Item>
-                    B. L. Sturm, &ldquo;A Simple Method to Determine if a Music Information Retrieval System is a
-                    &lsquo;Horse&rsquo;,&rdquo; IEEE Transactions on Multimedia 16(6), 2014.
+                    B. L. Sturm, &ldquo;A Simple Method to Determine if a Music Information Retrieval System is a &lsquo;Horse&rsquo;,&rdquo; IEEE Transactions on Multimedia 16(6),
+                    2014.
                 </BulletList.Item>
                 <BulletList.Item>librosa (feature extraction) and scikit-learn (model).</BulletList.Item>
                 <BulletList.Item>Built with AI assistance (Claude Code).</BulletList.Item>
-                <BulletList.Item>
-                    Course: MUSIC 128, Professors Carmine-Emanuele Cella and Mary Ann Smart, UC Berkeley, Fall 2026.
-                </BulletList.Item>
+                <BulletList.Item>Course: MUSIC 128, Professors Carmine-Emanuele Cella and Mary Ann Smart, UC Berkeley, Fall 2026.</BulletList.Item>
             </BulletList>
         </Draft>
     ),
