@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { getDuration, getPosition, seek, toggle, usePlayback } from '@/lib/audio';
+import { model } from '@/lib/data';
 import { pointerFocus, pointerFocusClass, pressable, shadowSmall } from '@/components/ui';
 
 /*
@@ -10,8 +11,8 @@ import { pointerFocus, pointerFocusClass, pressable, shadowSmall } from '@/compo
  * starting one player stops any other.
  */
 
-/** Every app excerpt is 10 seconds long (SPEC section 5); shown before the audio has loaded. */
-const CLIP_SECONDS = 10;
+/** Every app excerpt's length (model.json meta); shown before the audio has loaded. */
+const CLIP_SECONDS = model.meta.excerptSeconds;
 
 const AUDIO_ERROR = "This excerpt didn't load. Press Play to try again.";
 

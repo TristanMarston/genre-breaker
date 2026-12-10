@@ -1,7 +1,9 @@
 /* Copy and settings for the landing page (/). Components live in Landing.tsx. */
 
+import { ROUND_SIZE } from '@/lib/game';
+
 export const STEPS = [
-    'Listen to 10 short excerpts and guess a genre for each.',
+    `Listen to ${ROUND_SIZE} short excerpts and guess a genre for each.`,
     "Compare your answers with the dataset's labels and a trained classifier.",
     'See if you can make the classifier change its mind.',
 ] as const;

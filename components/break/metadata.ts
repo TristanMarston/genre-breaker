@@ -1,5 +1,7 @@
 /* Copy for the Break it bench (/break/[clipId]). Components live alongside in this folder. */
 
+import { stats, word } from '@/lib/stats';
+
 export const PAGE_TITLE = 'Break it';
 
 export const MACHINE_SAYS = 'The machine says';
@@ -31,7 +33,7 @@ export const SHOW_ME = 'Show me';
 
 export const WHY_TITLE = 'Why it changed';
 
-export const WHY_INTRO = 'Only three of the 48 measurements depend on volume. Here is how far each one moved, in training standard deviations.';
+export const WHY_INTRO = `Only ${word(stats.volumeFeatureCount)} of the ${stats.featureCount} measurements depend on volume. Here is how far each one moved, in training standard deviations.`;
 
 export const WHY_AT_ZERO = 'Move the slider to see which measurements change.';
 

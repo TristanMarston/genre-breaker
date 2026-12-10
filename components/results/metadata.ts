@@ -1,5 +1,7 @@
 /* Copy for the reveal (/results). Components live in Results.tsx. */
 
+import { count, stats } from '@/lib/stats';
+
 export const TITLE = 'How your answers compare';
 
 /** The three comparisons, top to bottom. `n of total` is set in bold between before and after. */
@@ -37,7 +39,7 @@ export const PLAY_AGAIN = 'Play again';
 export const MACHINE_TITLE = 'Curious what the machine is?';
 
 export const MACHINE_BODY =
-    `A simple classifier trained on 2,397 excerpts from the same dataset, but it doesn't hear like a human. It sees 48 numbers measured from the sound, like brightness and loudness, and picks the genre that best fits those numbers.`
+    `A simple classifier trained on ${count(stats.trainExcerpts)} excerpts from the same dataset, but it doesn't hear like a human. It sees ${stats.featureCount} numbers measured from the sound, like brightness and loudness, and picks the genre that best fits those numbers.`
 
 export const MACHINE_LINK = 'How it works';
 

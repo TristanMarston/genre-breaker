@@ -289,6 +289,13 @@ Geometry follows the material. Controls are pills (999px) with a 1.5px ink borde
 - End values in `type-mono` under the rail ends; "0" under the notch only when it clears both ends. From 768px the current value (`type-readout`), Reset to 0 dB (disabled at 0) and Show me sit beside the slider; below 768px the slider takes its own line and they sit under it, with Reset shortened to "Reset" under 420px (the full name is still read aloud).
 - Arrows 0.5 dB, Shift+arrow 5 dB, Home/End to the ends, R anywhere on the page resets. With no headroom the right end is 0 dB, there is no notch, and a `type-label` note says it can only go down.
 
+### About page (`/about`) and prose components
+- Header: the wordmark (link home), "Back to your results" (with a finished round) and "Break it". Unlit ground, a 720px reading column, the course line at the bottom above a `rule` hairline. No table of contents and no colour beyond genre chips where a genre is named.
+- `type-title` "About", an opening block with no header (`#why`), then sections 64px apart. Every section header is an `<h2>` in `type-heading` with a fixed id; a jump (`/about#the-machine`) lands with 40px above the header. No hover "#" marks.
+- `<Text>`: one body size only (`type-body`), 65ch max; links inside use the site's underline style.
+- `<BulletList>`: 6px solid ink dots aligned to the first line, 8px between items, one level of nesting inside an item. `numbered` swaps the dots for the 28px ink-ringed circles in Anybody bold (the landing steps), for step-by-step content.
+- `<Draft>`: placeholder content in `ink-2` italics, so outline text never passes for finished copy.
+
 ### Genre toggle (pill button)
 - **Shape:** pill (999px), min height 40px, 14px horizontal padding, 1.5px ink border.
 - **Content:** a 12px genre chip with an ink ring, then the genre name in 700 weight, 0.9375rem.
